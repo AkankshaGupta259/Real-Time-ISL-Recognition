@@ -1,0 +1,82 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║          ISL Recognition System — Complete File Run Order Guide            ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+Project Root: c:\Users\Asus\poc-implementation\
+All commands are run FROM the project root unless stated otherwise.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ STEP 0 — ACTIVATE VIRTUAL ENVIRONMENT  (do this every time before running)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+    .\venv\Scripts\activate
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ PART A — TRAINING PIPELINE  (run once, in this order)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Training is primarily managed via Jupyter Notebooks. These notebooks handle 
+the data compilation and model training processes.
+
+ ┌─ A1. TRAINING MODELS (run whichever you want) ──────────────────────────┐
+ │                                                                           │
+ │  Open and run the desired notebook in: Scripts\training\                  │
+ │                                                                           │
+ │  Available Notebooks:                                                     │
+ │    • HDGCN_ISL_Pipeline.ipynb                                             │
+ │    • STGCN_ISL_Pipeline.ipynb                                             │
+ │    • CTRGCN_ISL_Pipeline.ipynb                                            │
+ │    • Fusion_STGCN_CTRGCN_Pipeline.ipynb                                   │
+ │    • HAGCN_ISL_Pipeline.ipynb                                             │
+ │    • InfoGCN_ISL_Pipeline.ipynb                                           │
+ │    • MSG3D_ISL_Pipeline.ipynb                                             │
+ │                                                                           │
+ │  Trained models are saved to the 'model-weights\' directory.              │
+ │  (e.g., model-weights\HDGCN.pth, model-weights\ST-GCN.pth)                │
+ └───────────────────────────────────────────────────────────────────────────┘
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ PART B — REAL-TIME PIPELINE  (run after training)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+ ┌─ B1. SELECT ACTIVE MODEL ─────────────────────────────────────────────────┐
+ │                                                                           │
+ │  Open:  Scripts\Pipeline\inference_engine.py                              │
+ │  Edit the two lines near the top of the file:                             │
+ │                                                                           │
+ │    MODEL_PATH = r"model-weights\ST-GCN.pth"   ← point to a valid model    │
+ │    MODEL_TYPE = "stgcn"                       ← match the architecture    │
+ │                                                                           │
+ │  MODEL_TYPE options: stgcn | ctrgcn | fusion | hagcn |                    │
+ │                      msg3d | infogcn | hdgcn | sttr                       │
+ └───────────────────────────────────────────────────────────────────────────┘
+
+ ┌─ B2. RUN THE REAL-TIME PIPELINE ──────────────────────────────────────────┐
+ │                                                                           │
+ │  WebSocket mode (for Meta Ray-Ban glasses):                               │
+ │    python Scripts\Pipeline\main.py --ws                                   │
+ │                                                                           │
+ │  WebSocket mode (headless, no PC preview):                                │
+ │    python Scripts\Pipeline\main.py --ws --no-preview                      │
+ │                                                                           │
+ │  From webcam (default, device 0, full pipeline):                          │
+ │    python Scripts\Pipeline\main.py                                        │
+ │                                                                           │
+ │  From a specific webcam (e.g. device 1):                                  │
+ │    python Scripts\Pipeline\main.py --source 1                             │
+ │                                                                           │
+ │  From a video file (for testing):                                         │
+ │    python Scripts\Pipeline\main.py --source path\to\video.mp4             │
+ │                                                                           │
+ │  Press Ctrl+C to stop the pipeline cleanly.                               │
+ └───────────────────────────────────────────────────────────────────────────┘
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ SUMMARY — QUICK REFERENCE ORDER
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  [0] .\venv\Scripts\activate
+  [1] Open and run a training notebook (e.g., Scripts\training\HDGCN_ISL_Pipeline.ipynb)
+  [2] Check model-weights\ for the compiled .pth file
+  [3] Edit inference_engine.py  →  update MODEL_PATH + MODEL_TYPE
+  [4] python Scripts\Pipeline\main.py (add --ws if using Meta glasses)
